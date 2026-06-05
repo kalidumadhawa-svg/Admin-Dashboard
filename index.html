@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>27th SLTC - Participant Arena</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            text-align: center; 
+            background: #1a1a2e; 
+            color: white; 
+            margin: 0; 
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Registration Form Styles */
+        .reg-box {
+            background: rgba(22, 33, 62, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            width: 100%;
+            max-width: 360px;
+        }
+        .reg-box h2 { margin-top: 0; color: #00b4d8; letter-spacing: 1px; }
+        input[type="text"] { 
+            padding: 14px; 
+            font-size: 16px; 
+            border-radius: 8px; 
+            border: 2px solid #53354a; 
+            background: rgba(10,10,26,0.6); 
+            color: white; 
+            margin-bottom: 20px; 
+            width: 100%;
+            text-align: center;
+        }
+        input[type="text"]:focus { outline: none; border-color: #e94560; }
+        .join-btn { 
+            padding: 14px; 
+            width: 100%; 
+            font-size: 16px; 
+            font-weight: bold; 
+            background: #0077b6; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            letter-spacing: 1px;
+        }
+        .join-btn:hover { background: #0096c7; }
+
+        /* Giant Buzzer Layout */
+        #buzzerArea {
+            width: 100vw;
+            height: 100vh;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            background: #111122;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        .giant-buzz-btn { 
+            width: 75vw; 
+            height: 75vw; 
+            max-width: 320px; 
+            max-height: 320px; 
+            border-radius: 50%; 
+            border: none; 
+            background: #e94560; 
+            color: white; 
+            font-size: 32px; 
+            font-weight: bold; 
+            letter-spacing: 2px;
+            cursor: pointer; 
+            box-shadow: 0 15px #951c31, 0 0 30px rgba(233, 69, 96, 0.4); 
+            transition: transform 0.1s, box-shadow 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .giant-buzz-btn:active { 
+            box-shadow: 0 4px #951c31, 0 0 15px rgba(233, 69, 96, 0.6); 
+            transform: translateY(11px); 
+        }
+        .giant-buzz-btn:disabled { 
+            background: #444 !important; 
+            box-shadow: 0 4px #222 !important; 
+            color: #777; 
+            cursor: not-allowed; 
+            transform: translateY(11px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Step 1: Registration Form -->
+    <div class="reg-box" id="regForm">
+        <h2>OFFICER ENTRY</h2>
+        <p style="color: #aaa; font-size: 14px; margin-bottom: 20px;">Register to connect with the main stage arena</p>
+        <input type="text" id="username" placeholder="Enter Your Name / Seat No" autocomplete="off" required>
+        <button class="join-btn" onclick="register()">JOIN</button>
+    </div>
+
+    <!-- Step 2: Only Buzzer View -->
+    <div id="buzzerArea">
+        <button class="giant-buzz-btn" id="buzzBtn" onclick="pressBuzzer()">BUZZ</button>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // Updated Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyAmQTf2VIabgwtPwKqxXISMvHQvjjZUWL0",
+            authDomain: "uni-quiz-buzzer.firebaseapp.com",
+            databaseURL: "https://uni-quiz-buzzer-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "uni-quiz-buzzer",
+            storageBucket: "uni-quiz-buzzer.firebasestorage.app",
+            messagingSenderId: "852595120227",
+            appId: "1:852595120227:web:eefa4102c75f71aa9d8056",
+            measurementId: "G-W2YS7VHQQ0"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        let myName = "";
+
+        function register() {
+            myName = document.getElementById('username').value;
+            if(myName.trim() !== "") {
+                document.getElementById('regForm').style.display = "none";
+                document.getElementById('buzzerArea').style.display = "flex";
+            }
+        }
+
+        function pressBuzzer() {
+            if(myName !== "") {
+                database.ref('buzzers/' + myName).set({
+                    name: myName,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                });
+                
+                document.getElementById('buzzBtn').disabled = true;
+            }
+        }
+
+        database.ref('buzzers').on('value', (snapshot) => {
+            if (!snapshot.exists()) {
+                document.getElementById('buzzBtn').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
